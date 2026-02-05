@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIUS Selbsttest | Apple Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        appleBlue: '#007AFF',
+                        appleGray: '#8E8E93',
+                        darkBg: '#1C1C1E',
+                        darkCard: '#2C2C2E'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --scroll-offset: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: background-color 0.5s ease;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* --- Parallax Background Elements (Optimiert) --- */
+        .parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            will-change: transform;
+            backface-visibility: hidden;
+            perspective: 1000;
+        }
+
+        /* Light Mode Blobs */
+        .light .blob-1 {
+            width: 80vw; height: 80vw; max-width: 800px;
+            background: linear-gradient(135deg, #d1d1d6 0%, #007AFF 100%);
+            top: -10%; right: -15%; opacity: 0.35;
+            transform: translate3d(0, calc(var(--scroll-offset) * 0.25px), 0);
+        }
+
+        .light .blob-2 {
+            width: 70vw; height: 70vw; max-width: 600px;
+            background: linear-gradient(135deg, #AF52DE 0%, #f5f5f7 100%);
+            bottom: -10%; left: -15%; opacity: 0.2;
+            transform: translate3d(0, calc(var(--scroll-offset) * -0.15px), 0);
+        }
+
+        /* Dark Mode Blobs */
+        .dark .blob-1 {
+            width: 90vw; height: 90vw;
+            background: linear-gradient(135deg, #5856d6 0%, #007AFF 100%);
+            top: -15%; right: -20%; opacity: 0.15;
+            transform: translate3d(0, calc(var(--scroll-offset) * 0.3px), 0);
+        }
+
+        .dark .blob-2 {
+            width: 80vw; height: 80vw;
+            background: linear-gradient(135deg, #ff375f 0%, #af52de 100%);
+            bottom: -10%; left: -20%; opacity: 0.12;
+            transform: translate3d(0, calc(var(--scroll-offset) * -0.12px), 0);
+        }
+
+        .light body { background-color: #f5f5f7; }
+        .dark body { background-color: #000000; color: #f5f5f7; }
+
+        /* Animation Keyframes - Optimiert für GPU */
+        @keyframes revealSimple {
+            from { opacity: 0; transform: translate3d(0, 15px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        .animate-reveal {
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: revealSimple 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .apple-card {
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            transition: transform 0.3s ease;
+        }
+
+        /* Desktop Hover */
+        @media (hover: hover) {
+            .option-container:hover .option-circle:not(.is-selected) {
+                border-color: #007AFF;
+                background-color: rgba(0, 122, 255, 0.1);
+                color: #007AFF;
+                transform: translate3d(0, -4px, 0) scale(1.08);
+            }
+            .dark .option-container:hover .option-circle:not(.is-selected) {
+                background-color: rgba(0, 122, 255, 0.2);
+                color: #64d2ff;
+                border-color: #64d2ff;
+            }
+        }
+
+        .option-circle {
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            will-change: transform, background-color, border-color;
+        }
+
+        .option-circle.is-selected {
+            background: linear-gradient(135deg, #007AFF 0%, #00C7FF 100%) !important;
+            border-color: transparent !important;
+            color: white !important;
+            transform: scale(1.12) translate3d(0, 0, 0);
+            box-shadow: 0 8px 15px rgba(0, 122, 255, 0.3);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #FF3B30 0%, #AF52DE 45%, #007AFF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .mode-switch {
+            width: 44px; height: 24px; background: #d1d1d6; border-radius: 100px; position: relative; cursor: pointer; transition: 0.3s;
+        }
+        .dark .mode-switch { background: #32d74b; }
+        .mode-switch::after {
+            content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s;
+        }
+        .dark .mode-switch::after { left: 22px; }
+    </style>
+</head>
+<body class="text-[#1d1d1f]">
+
+    <!-- Parallax Blobs -->
+    <div class="parallax-bg">
+        <div id="blob1" class="blob blob-1"></div>
+        <div id="blob2" class="blob blob-2"></div>
+    </div>
+
+    <nav class="sticky top-0 z-50 px-6 py-4 backdrop-blur-md bg-white/70 dark:bg-black/70 border-b border-black/5 dark:border-white/10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-appleBlue rounded-lg flex items-center justify-center shadow-lg">
+                    <svg class="text-white w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <span class="font-bold tracking-tight text-xl dark:text-white">MindFocus</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="progress-text" class="hidden sm:block text-[10px] font-bold text-appleGray uppercase tracking-widest">Initialisierung</div>
+                <div class="mode-switch" onclick="toggleDarkMode()"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-2xl mx-auto px-6 py-12 relative z-10">
+        
+        <header id="welcome-section" class="mb-16 animate-reveal" style="animation-delay: 0.1s;">
+            <h1 class="hero-gradient text-5xl md:text-8xl font-extrabold tracking-tight mb-6 leading-tight">
+                Checken Sie <br>Ihre Balance.
+            </h1>
+            <p class="text-lg md:text-2xl text-appleGray leading-relaxed max-w-lg font-medium">
+                Analysieren Sie Ihre Internetnutzung mit der Compulsive Internet Use Scale (CIUS).
+            </p>
+        </header>
+
+        <div id="quiz-screen" class="space-y-16">
+            <div id="questions-list" class="space-y-20">
+                <!-- Fragen dynamisch -->
+            </div>
+
+            <div class="pt-16 pb-32 text-center animate-reveal" style="animation-delay: 0.8s;">
+                <button id="submit-btn" class="bg-appleBlue text-white font-bold py-4 px-12 rounded-2xl text-lg shadow-2xl active:scale-95 transition-all duration-200">
+                    Auswertung berechnen
+                </button>
+                <p id="error-hint" class="text-red-500 text-sm font-bold mt-4 hidden uppercase tracking-widest animate-pulse">
+                    Bitte alle 14 Fragen beantworten.
+                </p>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden animate-reveal">
+            <div class="apple-card rounded-[3rem] p-10 md:p-16 text-center shadow-2xl bg-white/40 dark:bg-white/5 border border-white/20">
+                <div class="mb-10 relative inline-block">
+                    <svg class="w-40 h-40 transform -rotate-90">
+                        <circle cx="80" cy="80" r="72" stroke="currentColor" stroke-width="8" fill="transparent" class="text-gray-200 dark:text-zinc-800" />
+                        <circle id="progress-circle" cx="80" cy="80" r="72" stroke="currentColor" stroke-width="8" fill="transparent" 
+                                stroke-dasharray="452.4" stroke-dashoffset="452.4" class="text-appleBlue transition-all duration-1000 ease-out" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="score-val" class="text-5xl font-black dark:text-white leading-none">0</span>
+                        <span class="text-[10px] font-bold text-appleGray uppercase mt-1">Punkte</span>
+                    </div>
+                </div>
+                
+                <div id="result-message" class="mb-12"></div>
+
+                <div class="grid grid-cols-2 gap-4 text-left mb-12">
+                    <div class="p-4 rounded-2xl bg-white/50 dark:bg-zinc-800/50 border border-black/5 dark:border-white/5">
+                        <p class="text-[9px] font-bold text-appleGray uppercase mb-1">Methode</p>
+                        <p class="text-sm font-medium dark:text-zinc-300">CIUS</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/50 dark:bg-zinc-800/50 border border-black/5 dark:border-white/5">
+                        <p class="text-[9px] font-bold text-appleGray uppercase mb-1">Maximal</p>
+                        <p class="text-sm font-medium dark:text-zinc-300">56 Pkt.</p>
+                    </div>
+                </div>
+
+                <button onclick="resetTest()" class="text-appleBlue font-bold text-xs uppercase tracking-widest hover:opacity-50 transition-opacity">
+                    Checkup Wiederholen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "Wie oft fällt es Ihnen schwer, die Internetnutzung zu beenden?",
+            "Wie oft nutzen Sie das Internet länger, als Sie es eigentlich beabsichtigt hatten?",
+            "Wie oft sagen Ihnen andere, dass Sie zu viel Zeit im Internet verbringen?",
+            "Wie oft vernachlässigen Sie Ihre täglichen Pflichten, weil Sie lieber im Internet sind?",
+            "Wie oft bevorzugen Sie die Nutzung des Internets gegenüber dem Zusambensein mit anderen Personen?",
+            "Wie oft geht Ihnen Schlaf verloren, weil Sie nachts im Internet sind?",
+            "Wie oft denken Sie ans Internet, auch wenn Sie gerade nicht online sind?",
+            "Wie oft freuen Sie sich schon auf die nächste Gelegenheit, ins Internet zu gehen?",
+            "Wie oft denken Sie, dass Sie weniger Zeit im Internet verbringen sollten?",
+            "Wie oft haben Sie erfolglos versucht, Ihre Zeit im Internet zu reduzieren?",
+            "Wie oft nutzen Sie das Internet, um Sorgen zu vergessen oder eine trübe Stimmung zu heben?",
+            "Wie oft fühlen Sie sich gereizt oder frustriert, wenn Sie das Internet nicht nutzen können?",
+            "Wie oft fühlen Sie sich nervös oder ruhelos, wenn Sie nicht online gehen können?",
+            "Wie oft geht es Ihnen durch die Internetnutzung psychisch besser?"
+        ];
+
+        const labels = ["Nie", "Selten", "Geleg.", "Häufig", "Sehr oft"];
+        const container = document.getElementById('questions-list');
+        const userAnswers = new Array(questions.length).fill(null);
+
+        // Optimiertes Scroll-Event
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    document.documentElement.style.setProperty('--scroll-offset', window.pageYOffset);
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true });
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            document.documentElement.classList.toggle('light');
+        }
+
+        // Render-Logik mit Staggering für Performance
+        questions.forEach((q, i) => {
+            const div = document.createElement('div');
+            div.className = "animate-reveal";
+            // Staggered Delay für flüssigen Aufbau
+            div.style.animationDelay = (0.2 + (i % 6) * 0.1) + "s";
+            
+            let optionsHtml = labels.map((label, v) => `
+                <div class="option-container flex flex-col items-center flex-1">
+                    <div id="q${i}_v${v}" 
+                         onclick="selectOption(${i}, ${v})" 
+                         class="option-circle w-12 h-12 md:w-16 md:h-16 border-2 border-gray-200 dark:border-zinc-800 rounded-xl flex items-center justify-center font-bold text-base md:text-lg dark:text-zinc-200 bg-white/40 dark:bg-zinc-900/40">
+                        ${v}
+                    </div>
+                    <span class="text-[7px] md:text-[9px] font-bold text-appleGray uppercase tracking-tighter mt-2 text-center leading-tight">${label}</span>
+                </div>
+            `).join('');
+
+            div.innerHTML = `
+                <div class="space-y-6">
+                    <h2 class="text-2xl md:text-4xl font-bold tracking-tight text-[#1d1d1f] dark:text-white leading-tight">
+                        ${q}
+                    </h2>
+                    <div class="flex justify-between items-start gap-1">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+
+        function selectOption(questionIndex, value) {
+            const previousValue = userAnswers[questionIndex];
+            
+            for(let v=0; v<5; v++) {
+                document.getElementById(`q${questionIndex}_v${v}`).classList.remove('is-selected');
+            }
+
+            if (previousValue === value) {
+                userAnswers[questionIndex] = null;
+            } else {
+                userAnswers[questionIndex] = value;
+                document.getElementById(`q${questionIndex}_v${value}`).classList.add('is-selected');
+            }
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const count = userAnswers.filter(a => a !== null).length;
+            document.getElementById('progress-text').innerText = count > 0 ? `${count} von ${questions.length} erledigt` : 'Startbereit';
+            document.getElementById('error-hint').classList.add('hidden');
+        }
+
+        document.getElementById('submit-btn').onclick = () => {
+            if (userAnswers.includes(null)) {
+                document.getElementById('error-hint').classList.remove('hidden');
+                const firstEmpty = userAnswers.indexOf(null);
+                container.children[firstEmpty].scrollIntoView({behavior: 'smooth', block: 'center'});
+                return;
+            }
+
+            let score = userAnswers.reduce((a, b) => a + b, 0);
+            document.getElementById('welcome-section').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            let current = 0;
+            const timer = setInterval(() => {
+                if (current >= score) { 
+                    clearInterval(timer); 
+                    document.getElementById('score-val').innerText = score; 
+                } else { 
+                    current++; 
+                    document.getElementById('score-val').innerText = current; 
+                }
+            }, 25);
+
+            const circle = document.getElementById('progress-circle');
+            const percent = (score / 56) * 100;
+            circle.style.strokeDashoffset = 452.4 - (452.4 * percent) / 100;
+
+            const msg = document.getElementById('result-message');
+            if(score <= 18) {
+                msg.innerHTML = `<h2 class="text-4xl font-black mb-4 text-green-500">Optimale Balance</h2><p class="text-xl text-appleGray font-medium">Ihre Internetnutzung ist vollkommen unbedenklich.</p>`;
+                circle.style.color = "#32d74b";
+            } else if(score <= 27) {
+                msg.innerHTML = `<h2 class="text-4xl font-black mb-4 text-orange-400">Achtsamkeit</h2><p class="text-xl text-appleGray font-medium">Es gibt Anzeichen für eine leichte Übernutzung.</p>`;
+                circle.style.color = "#ff9f0a";
+            } else {
+                msg.innerHTML = `<h2 class="text-4xl font-black mb-4 text-red-500">Kritische Signale</h2><p class="text-xl text-appleGray font-medium">Punktzahl weist auf ein problematisches Nutzungsverhalten hin.</p>`;
+                circle.style.color = "#ff3b30";
+            }
+            window.scrollTo({top: 0});
+        };
+
+        function resetTest() { window.scrollTo({top:0}); setTimeout(() => location.reload(), 150); }
+        
+        // Initialsierung abschließen
+        updateProgress();
+    </script>
+</body>
+</html>
